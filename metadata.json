@@ -1,0 +1,6 @@
+{
+  "name": "HelpDesk Pro",
+  "description": "Support ticketing workspace with role-based portals, AI-assisted ticket triage, reply drafting, internal notes, and operations analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
