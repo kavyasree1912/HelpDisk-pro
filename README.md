@@ -118,12 +118,17 @@ Deploy the entire app (frontend + Express API + persistent disk for SQLite/uploa
 - Attach a persistent disk/volume mounted at `/data` and set `DATABASE_PATH=/data/helpdesk.db`, `UPLOAD_DIR=/data/uploads`, `GEMINI_API_KEY`, and `SESSION_SECRET`.
 
 **Option B — Host Frontend on Vercel + Backend Separately**
-1. Import your GitHub repo in **Vercel**:
+A ready-to-use `vercel.json` (Vite build + SPA rewrite) is already included in the repository.
+
+1. Open **[vercel.com/new](https://vercel.com/new)**, sign in, and import your GitHub repository:
    - Framework Preset: **Vite**
    - Build Command: `npm run build`
    - Output Directory: `dist`
-2. Deploy `server.ts` on **Railway** / **Render** (with persistent disk + `GEMINI_API_KEY` + `SESSION_SECRET`).
-3. Configure API proxying (`vercel.json` rewrite for `/api/*` to your backend URL) so login, tickets, billing, and AI routes connect cleanly.
+2. Click **Deploy** to get your live `https://<your-project>.vercel.app` link.
+3. Deploy `server.ts` on **Railway** / **Render** (with persistent disk + `GEMINI_API_KEY` + `SESSION_SECRET`).
+4. Add an `/api/:path*` rewrite rule in `vercel.json` pointing to your live backend URL (placed *above* the `/(.*)` SPA rewrite) so login, tickets, billing, and AI routes connect cleanly.
+
+> **Your Live Vercel URL:** After deploying via [https://vercel.com/new](https://vercel.com/new), paste your generated `.vercel.app` link here.
 
 ---
 
