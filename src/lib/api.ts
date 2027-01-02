@@ -58,7 +58,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     const fallbackMessage =
       res.status === 405
-        ? 'Backend API is not connected on this host (405). Deploy server.ts on Render or Railway and proxy /api/* in vercel.json.'
+        ? 'Backend API is not reachable on this deployment (405). Push the latest code with api/index.ts and vercel.json to redeploy, or proxy /api/* to your backend.'
         : `Request failed with status ${res.status}`;
     throw new ApiError(data?.error || fallbackMessage, res.status, data?.code);
   }

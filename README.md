@@ -104,32 +104,24 @@ Useful scripts:
 
 ## Deploying to Vercel
 
-### Important Note About the Backend
-This project is a **full-stack app** running a persistent **Express server (`server.ts`)**, a local **SQLite database (`data/helpdesk.db`)**, and local **file uploads (`data/uploads`)**.
+> **Live Vercel Deployment:** [https://heplu-desk.vercel.app](https://heplu-desk.vercel.app)
 
-- **Vercel** excels at hosting the static React/Vite frontend (`dist/`), **not** persistent local SQLite databases or local upload folders (serverless filesystems reset between requests).
+This repo includes a built-in Vercel Serverless Function entry point (`api/index.ts`) and `vercel.json` rewrite rule that routes `/api/*` to the Express backend automatically (Node `22.x` via `engines`).
 
-### Recommended Production Options
+1. Push the repository (including `api/index.ts`, `vercel.json`, and `server.ts`) to GitHub so Vercel builds and redeploys automatically.
+2. In **Vercel → Project Settings → Environment Variables**, add:
+   - `SESSION_SECRET` — a long random string (keeps login sessions valid across serverless instances)
+   - `GEMINI_API_KEY` — your server-side Gemini API key (for AI triage and reply drafts)
+3. **Important storage note for Vercel:** When running on Vercel serverless (`process.env.VERCEL`), SQLite and uploaded files automatically use `/tmp/helpdesk.db` and `/tmp/uploads` because Vercel's filesystem is read-only elsewhere.
+   - Great for a **live demo** (login, seeded tickets, AI triage/drafts, INR sandbox checkout, and admin dashboard all work with zero `405` errors).
+   - Data in `/tmp` **resets on cold starts or redeploys**.
 
-**Option A — Deploy Full-Stack As-Is (Simplest, Zero Code Changes)**
-Deploy the entire app (frontend + Express API + persistent disk for SQLite/uploads) on a persistent Node.js host such as **Render**, **Railway**, or **Fly.io**:
-- Build command: `npm install && npm run build`
-- Start command: `npm run start`
-- Attach a persistent disk/volume mounted at `/data` and set `DATABASE_PATH=/data/helpdesk.db`, `UPLOAD_DIR=/data/uploads`, `GEMINI_API_KEY`, and `SESSION_SECRET`.
+### For Permanent Production Data
 
-**Option B — Host Frontend on Vercel + Backend Separately**
-A ready-to-use `vercel.json` (Vite build + SPA rewrite) is already included in the repository.
+Choose either option when going live with real customer data:
 
-1. Open **[vercel.com/new](https://vercel.com/new)**, sign in, and import your GitHub repository:
-   - Framework Preset: **Vite**
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-2. Click **Deploy** to get your live `https://<your-project>.vercel.app` link.
-3. Deploy `server.ts` on **Railway** / **Render** (with persistent disk + `GEMINI_API_KEY` + `SESSION_SECRET`).
-4. Add an `/api/:path*` rewrite rule in `vercel.json` pointing to your live backend URL (placed *above* the `/(.*)` SPA rewrite) so login, tickets, billing, and AI routes connect cleanly.
-
-> **Live Vercel Frontend:** [https://heplu-desk.vercel.app](https://heplu-desk.vercel.app)
-> _(Connect `server.ts` on Render/Railway and add the `/api/:path*` rewrite above so login and API routes work without a 405 error.)_
+- **Option A — Full-Stack Host with Persistent Disk:** Deploy `server.ts` on **Render**, **Railway**, or **Fly.io** (`npm install && npm run build`, start `npm run start`), mount a persistent disk at `/data`, and set `DATABASE_PATH=/data/helpdesk.db`, `UPLOAD_DIR=/data/uploads`, `GEMINI_API_KEY`, and `SESSION_SECRET`.
+- **Option B — Managed Database + Vercel:** Keep the frontend + API on Vercel and migrate SQLite/local uploads to a hosted database (PostgreSQL / Cloud SQL or Firestore) plus object storage (S3 / GCS).
 
 ---
 

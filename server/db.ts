@@ -4,13 +4,18 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { TicketPriority, TicketStatus, UserRole } from './types.ts';
 
-const DB_PATH = path.resolve(process.env.DATABASE_PATH || './data/helpdesk.db');
+const DEFAULT_DB_PATH = process.env.VERCEL ? '/tmp/helpdesk.db' : './data/helpdesk.db';
+const DB_PATH = path.resolve(process.env.DATABASE_PATH || DEFAULT_DB_PATH);
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 export const db = new DatabaseSync(DB_PATH);
 
 // Enable WAL and foreign keys for reliability and relational integrity
-db.exec('PRAGMA journal_mode = WAL;');
+try {
+  db.exec('PRAGMA journal_mode = WAL;');
+} catch {
+  db.exec('PRAGMA journal_mode = DELETE;');
+}
 db.exec('PRAGMA foreign_keys = ON;');
 
 export function hashPassword(password: string): string {

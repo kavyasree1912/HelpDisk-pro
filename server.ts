@@ -5,7 +5,6 @@ import path from 'node:path';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
-import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
 import {
   type AuthenticatedRequest,
@@ -38,11 +37,16 @@ import type {
   UserRole,
 } from './server/types.ts';
 
-// Initialize & seed SQLite database idempotently
-initSchema();
-seedDatabase();
+let dbInitialized = false;
+function ensureDatabaseReady(): void {
+  if (dbInitialized) return;
+  initSchema();
+  seedDatabase();
+  dbInitialized = true;
+}
 
-const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || './data/uploads');
+const DEFAULT_UPLOAD_DIR = process.env.VERCEL ? '/tmp/uploads' : './data/uploads';
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || DEFAULT_UPLOAD_DIR);
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -301,7 +305,8 @@ const CategorySchema = z.object({
   description: z.string().trim().max(240).optional().default(''),
 });
 
-async function startServer(): Promise<void> {
+export function createApiApp(): express.Express {
+  ensureDatabaseReady();
   const app = express();
   app.set('trust proxy', 1);
 
@@ -2674,9 +2679,16 @@ async function startServer(): Promise<void> {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
+  return app;
+}
+
+async function startServer(): Promise<void> {
+  const app = createApiApp();
+
   // Vite integration in development, static dist/ in production
   const isProduction = process.env.NODE_ENV === 'production';
   if (!isProduction) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -2696,7 +2708,9 @@ async function startServer(): Promise<void> {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start From Tech HelpDesk Pro server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start From Tech HelpDesk Pro server:', err);
+    process.exit(1);
+  });
+}
