@@ -56,11 +56,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const data = contentType.includes('application/json') ? await res.json() : null;
 
   if (!res.ok) {
-    throw new ApiError(
-      data?.error || `Request failed with status ${res.status}`,
-      res.status,
-      data?.code
-    );
+    const fallbackMessage =
+      res.status === 405
+        ? 'Backend API is not connected on this host (405). Deploy server.ts on Render or Railway and proxy /api/* in vercel.json.'
+        : `Request failed with status ${res.status}`;
+    throw new ApiError(data?.error || fallbackMessage, res.status, data?.code);
   }
   return data as T;
 }

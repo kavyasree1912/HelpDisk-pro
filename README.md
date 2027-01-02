@@ -128,7 +128,8 @@ A ready-to-use `vercel.json` (Vite build + SPA rewrite) is already included in t
 3. Deploy `server.ts` on **Railway** / **Render** (with persistent disk + `GEMINI_API_KEY` + `SESSION_SECRET`).
 4. Add an `/api/:path*` rewrite rule in `vercel.json` pointing to your live backend URL (placed *above* the `/(.*)` SPA rewrite) so login, tickets, billing, and AI routes connect cleanly.
 
-> **Your Live Vercel URL:** After deploying via [https://vercel.com/new](https://vercel.com/new), paste your generated `.vercel.app` link here.
+> **Live Vercel Frontend:** [https://heplu-desk.vercel.app](https://heplu-desk.vercel.app)
+> _(Connect `server.ts` on Render/Railway and add the `/api/:path*` rewrite above so login and API routes work without a 405 error.)_
 
 ---
 
